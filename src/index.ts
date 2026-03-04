@@ -91,7 +91,7 @@ app.get("/health", async (_req, res) => {
   });
 });
 
-app.listen(config.port, () => {
+app.listen(config.port, "::", () => {
   console.log(`Logik MCP server listening on port ${config.port}`);
   console.log(`  MCP endpoint: http://localhost:${config.port}/mcp`);
   console.log(`  Health check: http://localhost:${config.port}/health`);
