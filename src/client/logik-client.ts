@@ -108,9 +108,15 @@ export class LogikClient {
     );
   }
 
+  /** Returns true when the minimum credentials have been provided. */
+  get isConfigured(): boolean {
+    return !!(this.runtimeToken && this.runtimeOrigin && this.baseUrl !== "https://..logik.io/api");
+  }
+
   // --- Health Check ---
 
   async healthCheck(): Promise<boolean> {
+    if (!this.isConfigured) return false;
     try {
       const response = await fetch(this.baseUrl, {
         method: "GET",

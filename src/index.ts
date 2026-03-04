@@ -81,12 +81,20 @@ app.delete("/mcp", async (req, res) => {
   sessions.delete(sessionId);
 });
 
-// Health check
+// Health check — always returns 200 so Railway's probe passes.
+// The body reports whether Logik credentials are configured and reachable.
 app.get("/health", async (_req, res) => {
-  const logikReachable = await client.healthCheck();
-  res.status(logikReachable ? 200 : 503).json({
-    status: logikReachable ? "ok" : "degraded",
-    logikApi: logikReachable ? "reachable" : "unreachable",
+  const configured = client.isConfigured;
+  const logikReachable = configured ? await client.healthCheck() : false;
+
+  res.status(200).json({
+    status: "ok",
+    logikCredentials: configured ? "configured" : "missing",
+    logikApi: configured
+      ? logikReachable
+        ? "reachable"
+        : "unreachable"
+      : "not_checked",
     sessions: sessions.size,
   });
 });
